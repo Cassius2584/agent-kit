@@ -1,0 +1,22 @@
+const fs = require("fs"), path = require("path");
+const { load, tester } = require("./load.js");
+const { t, done } = tester();
+const root = path.join(__dirname, "..", "..");
+const F = load("fonts");
+const woff = fs.readFileSync(path.join(root, "fonts", "shantell-sans-latin.woff2"));
+const css = F.fontsFaceCss();
+const m = /src:url\(data:font\/woff2;base64,([A-Za-z0-9+/=]+)\) format\("woff2"\)/.exec(css);
+t("css has one data URL", !!m, true);
+t("data URL decodes to the exact woff2 bytes", !!m && Buffer.from(m[1], "base64").equals(woff), true);
+t("recorded size matches", F.KIT_FONTS.shantell.bytes, woff.length);
+t("woff2 signature", woff.subarray(0, 4).toString("latin1"), "wOF2");
+t("family, weight range, swap", [/font-family:"Shantell Sans"/.test(css), /font-weight:300 800/.test(css), /font-display:swap/.test(css)], [true, true, true]);
+t("no closing script tag", /<\/script/i.test(css), false);
+t("OFL licence ships", /SIL OPEN FONT LICENSE/i.test(fs.readFileSync(path.join(root, "fonts", "OFL-ShantellSans.txt"), "utf8")), true);
+t("package files include fonts", JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).files.includes("fonts"), true);
+// injector against a tiny fake document: idempotent
+const els = [];
+const doc = { head: { appendChild: (e) => els.push(e) }, getElementById: (id) => els.find((e) => e.id === id) || null, createElement: () => ({}) };
+t("first inject adds a style", [F.fontsInject(doc), els.length, els[0].id, els[0].textContent === css], [true, 1, "kit-fonts", true]);
+t("second inject does nothing", [F.fontsInject(doc), F.fontsInject(doc), els.length], [false, false, 1]);
+done("fonts");
