@@ -27,5 +27,10 @@
     "about": "Waits for the Claude desktop host and returns one of its capabilities (window.claude.use), or null.",
     "needs": ["window", "sleep"],
     "exports": ["cap"]
+  },
+  "voiceclient": {
+    "file": "voiceclient.js",
+    "about": "The voice client: starts the voice helper through desktop.childProcess.spawn, speaks NDJSON with it, restarts it with back-off, and turns into no-ops that say why when voice is off. createVoiceClient({desktop, voice, app, home, log}) returns start, speak, stop, clear, focus, listenStart, listenStop, status, on, close, state. Pure: no DOM, no store.",
+    "exports": ["VOICE_HELPER", "VOICE_CONFIG", "VOICE_BACKOFF", "voiceBackoff", "voiceExpand", "createVoiceClient"]
   }
 }
