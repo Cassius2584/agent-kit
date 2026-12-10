@@ -88,6 +88,9 @@ function rig(voice, extra = {}) {
   t("events seen", ["queued", "started", "first_audio", "done"].every((e) => evs.includes(e)), true);
   const tutorReq = (r.client.speak("hi", { app: "tutor" }), await tick(), c.written.filter((w) => w.op === "speak").pop());
   t("app can be overridden", tutorReq.app, "tutor");
+  const mine = r.client.speak("with my id", { id: "feed-42" }); await tick();
+  t("a caller's id is used", c.written.filter((w) => w.op === "speak").pop().id, "feed-42");
+  c.say({ event: "done", id: "feed-42" }); t("and comes back", (await mine).id, "feed-42");
   t("empty text is not sent", (await r.client.speak("   ")).status, "empty");
   // a stop settles the line; an error settles it with the code
   const s2 = r.client.speak("one"); await tick(); const id2 = c.written.filter((w) => w.op === "speak").pop().id;

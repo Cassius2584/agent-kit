@@ -38,9 +38,9 @@ function createVoiceClient(opts = {}) {
     catch (e) { log("voice: write failed: " + (e.message || e)); return false; }
   }
   // a request whose answer is one event carrying its id (or, for listen.start, the next "listening" or an error)
-  function ask(kind, fields, timeoutMs, onTimeout) {
+  function ask(kind, fields, timeoutMs, onTimeout, wantId) {
     if (!state.available) return Promise.resolve(off(state.reason));
-    const id = "c" + (++seq);
+    const id = wantId && !pending.has(String(wantId)) ? String(wantId) : "c" + (++seq);
     return new Promise((resolve) => {
       const timer = setT(() => { if (pending.delete(id)) resolve(onTimeout()); }, timeoutMs);
       pending.set(id, { kind, resolve, timer });
@@ -138,7 +138,7 @@ function createVoiceClient(opts = {}) {
     if (o.voice) fields.voice = String(o.voice);
     if (o.rate != null) fields.rate = Math.min(2, Math.max(0.25, Number(o.rate) || 1));
     if (o.priority != null) fields.priority = o.priority;
-    return ask("speak", fields, 10 * 60000, () => ({ available: true, status: "timeout" }));
+    return ask("speak", fields, 10 * 60000, () => ({ available: true, status: "timeout" }), o.id);
   };
   const light = (op, fields) => { if (!state.available) return Promise.resolve(off(state.reason)); send({ op, ...fields }); return Promise.resolve({ available: true }); };
   const stop = (app) => light("stop", app ? { app } : {});
