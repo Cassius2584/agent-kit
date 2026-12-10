@@ -10,6 +10,21 @@ function voiceExpand(p, home) { return String(p || "").replace(/^~(?=\/|$)/, hom
 // the helper's own start-up errors that a restart can't fix
 const VOICE_FATAL = /^(no_venv|config_missing|config_invalid)$/;
 
+// Push-to-talk is a toggle (a global shortcut fires on press only): press starts, the next press stops. A press while the helper is still starting, or while it is turning speech into text, never double-starts.
+// talkStep(state, event) -> { s: the new state, do: "start" | "stop" | null }. Events: press, started (listening began), failed, finished (the text came back), lost (the helper went away).
+function talkStep(st, ev) {
+  const s = st && st.phase ? st : { phase: "idle" };
+  if (ev === "press") {
+    if (s.phase === "idle") return { s: { phase: "starting" }, do: "start" };
+    if (s.phase === "starting") return { s: { phase: "starting", stopAfter: true }, do: null };
+    if (s.phase === "listening") return { s: { phase: "stopping" }, do: "stop" };
+    return { s, do: null };
+  }
+  if (ev === "started") return s.phase !== "starting" ? { s, do: null } : s.stopAfter ? { s: { phase: "stopping" }, do: "stop" } : { s: { phase: "listening" }, do: null };
+  if (ev === "failed" || ev === "finished" || ev === "lost") return { s: { phase: "idle" }, do: null };
+  return { s, do: null };
+}
+
 function createVoiceClient(opts = {}) {
   const desktop = opts.desktop || null, v = opts.voice || {}, home = opts.home || "", appId = opts.app || "crew", log = opts.log || (() => {});
   const T = opts.timers || {}, setT = T.setTimeout || setTimeout, clearT = T.clearTimeout || clearTimeout, now = T.now || Date.now;

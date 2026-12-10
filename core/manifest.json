@@ -30,7 +30,7 @@
   },
   "voiceclient": {
     "file": "voiceclient.js",
-    "about": "The voice client: starts the voice helper through desktop.childProcess.spawn, speaks NDJSON with it, restarts it with back-off, and turns into no-ops that say why when voice is off. createVoiceClient({desktop, voice, app, home, log}) returns start, speak, stop, clear, focus, listenStart, listenStop, status, on, close, state. Pure: no DOM, no store.",
-    "exports": ["VOICE_HELPER", "VOICE_CONFIG", "VOICE_BACKOFF", "voiceBackoff", "voiceExpand", "createVoiceClient"]
+    "about": "The voice client: starts the voice helper through desktop.childProcess.spawn, speaks NDJSON with it, restarts it with back-off, and turns into no-ops that say why when voice is off. createVoiceClient({desktop, voice, app, home, log}) returns start, speak, stop, clear, focus, listenStart, listenStop, status, on, close, state; talkStep is the push-to-talk toggle. Pure: no DOM, no store.",
+    "exports": ["VOICE_HELPER", "VOICE_CONFIG", "VOICE_BACKOFF", "voiceBackoff", "voiceExpand", "talkStep", "createVoiceClient"]
   }
 }

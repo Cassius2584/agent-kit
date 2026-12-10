@@ -27,6 +27,19 @@ function rig(voice, extra = {}) {
   return { client, spawns, children, logs, timers };
 }
 
+// the push-to-talk toggle
+const run = (evs) => { let s = { phase: "idle" }; const acts = []; for (const e of evs) { const r = V.talkStep(s, e); s = r.s; acts.push(r.do); } return { phase: s.phase, acts }; };
+t("press starts", run(["press"]), { phase: "starting", acts: ["start"] });
+t("started means listening", run(["press", "started"]), { phase: "listening", acts: ["start", null] });
+t("second press stops", run(["press", "started", "press"]), { phase: "stopping", acts: ["start", null, "stop"] });
+t("finished returns to idle", run(["press", "started", "press", "finished"]).phase, "idle");
+t("a press while stopping does nothing", run(["press", "started", "press", "press"]).acts, ["start", null, "stop", null]);
+t("a press while starting stops as soon as it has started", run(["press", "press", "started"]), { phase: "stopping", acts: ["start", null, "stop"] });
+t("a failed start frees the toggle", run(["press", "failed", "press"]).acts, ["start", null, "start"]);
+t("a lost helper frees the toggle", run(["press", "started", "lost"]).phase, "idle");
+t("stray events are ignored", run(["started", "finished", "heard"]), { phase: "idle", acts: [null, null, null] });
+t("the whole cycle twice", run(["press", "started", "press", "finished", "press", "started", "press", "finished"]).acts.filter(Boolean), ["start", "stop", "start", "stop"]);
+
 (async () => {
   // defaults and back-off
   t("default helper", V.VOICE_HELPER, "~/Library/Application Support/agent-kit/voice/helper");
