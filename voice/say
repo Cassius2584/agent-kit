@@ -1,0 +1,8 @@
+#!/bin/sh
+# agent-kit voice: say. Needs voice/.venv (run voice/setup.sh once).
+D="$(cd "$(dirname "$0")" && pwd)"
+if [ ! -x "$D/.venv/bin/python" ]; then
+  echo '{"event":"error","code":"no_venv","message":"Voice helper is not installed. Run voice/setup.sh."}'
+  exit 2
+fi
+PYTHONPATH="$D" exec "$D/.venv/bin/python" -m agentkit_voice say "$@"

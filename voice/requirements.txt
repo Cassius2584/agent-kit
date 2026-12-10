@@ -1,0 +1,2 @@
+google-cloud-texttospeech>=2.38
+google-auth>=2.30
