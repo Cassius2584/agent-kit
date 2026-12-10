@@ -1,0 +1,31 @@
+{
+  "sessions": {
+    "file": "sessions.js",
+    "about": "Kept-session bookkeeping: the past-sessions list, what a discard removes, the recap for an agent that lost its memory. Pure, no DOM, no store.",
+    "exports": ["KEEP_MAX", "SID_RE", "keepHow", "keepEntry", "dropEntry", "sessionIds", "sidsOf", "transcriptPaths", "discardTargets", "mediaIn", "discardLines", "resumeFailed", "recapText"]
+  },
+  "floor": {
+    "file": "floor.js",
+    "about": "The floor protocol: two apps share workspace/floor/ so their voices take turns. The app defines FLOOR_ME and FLOOR_OTHER first and provides desktop, WS, db and log.",
+    "needs": ["desktop", "WS", "db", "log", "FLOOR_ME", "FLOOR_OTHER"],
+    "exports": ["FLOOR_FRESH", "floorPost", "floorWatch"]
+  },
+  "duck": {
+    "file": "duck.js",
+    "about": "Quietens Spotify and Apple Music while a voice speaks, then restores the volume. Needs the app's desktop.childProcess.exec.",
+    "needs": ["desktop"],
+    "exports": ["duck"]
+  },
+  "sleep": {
+    "file": "sleep.js",
+    "about": "sleep(ms) and the reduced-motion flag.",
+    "needs": ["matchMedia"],
+    "exports": ["sleep", "reduced"]
+  },
+  "cap": {
+    "file": "cap.js",
+    "about": "Waits for the Claude desktop host and returns one of its capabilities (window.claude.use), or null.",
+    "needs": ["window", "sleep"],
+    "exports": ["cap"]
+  }
+}
