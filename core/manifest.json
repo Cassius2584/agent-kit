@@ -2,35 +2,113 @@
   "sessions": {
     "file": "sessions.js",
     "about": "Kept-session bookkeeping: the past-sessions list, what a discard removes, the recap for an agent that lost its memory. Pure, no DOM, no store.",
-    "exports": ["KEEP_MAX", "SID_RE", "keepHow", "keepEntry", "dropEntry", "sessionIds", "sidsOf", "transcriptPaths", "discardTargets", "mediaIn", "discardLines", "resumeFailed", "recapText"]
+    "exports": [
+      "KEEP_MAX",
+      "SID_RE",
+      "keepHow",
+      "keepEntry",
+      "dropEntry",
+      "sessionIds",
+      "sidsOf",
+      "transcriptPaths",
+      "discardTargets",
+      "mediaIn",
+      "discardLines",
+      "resumeFailed",
+      "recapText"
+    ]
   },
   "floor": {
     "file": "floor.js",
     "about": "The floor protocol: two apps share workspace/floor/ so their voices take turns. The app defines FLOOR_ME and FLOOR_OTHER first and provides desktop, WS, db and log.",
-    "needs": ["desktop", "WS", "db", "log", "FLOOR_ME", "FLOOR_OTHER"],
-    "exports": ["FLOOR_FRESH", "floorPost", "floorWatch"]
+    "needs": [
+      "desktop",
+      "WS",
+      "db",
+      "log",
+      "FLOOR_ME",
+      "FLOOR_OTHER"
+    ],
+    "exports": [
+      "FLOOR_FRESH",
+      "floorPost",
+      "floorWatch"
+    ]
   },
   "duck": {
     "file": "duck.js",
     "about": "Quietens Spotify and Apple Music while a voice speaks, then restores the volume. Needs the app's desktop.childProcess.exec.",
-    "needs": ["desktop"],
-    "exports": ["duck"]
+    "needs": [
+      "desktop"
+    ],
+    "exports": [
+      "duck"
+    ]
   },
   "sleep": {
     "file": "sleep.js",
     "about": "sleep(ms) and the reduced-motion flag.",
-    "needs": ["matchMedia"],
-    "exports": ["sleep", "reduced"]
+    "needs": [
+      "matchMedia"
+    ],
+    "exports": [
+      "sleep",
+      "reduced"
+    ]
   },
   "cap": {
     "file": "cap.js",
     "about": "Waits for the Claude desktop host and returns one of its capabilities (window.claude.use), or null.",
-    "needs": ["window", "sleep"],
-    "exports": ["cap"]
+    "needs": [
+      "window",
+      "sleep"
+    ],
+    "exports": [
+      "cap"
+    ]
   },
   "voiceclient": {
     "file": "voiceclient.js",
     "about": "The voice client: starts the voice helper through desktop.childProcess.spawn, speaks NDJSON with it, restarts it with back-off, and turns into no-ops that say why when voice is off. createVoiceClient({desktop, voice, app, home, log}) returns start, speak, stop, clear, focus, listenStart, listenStop, status, on, close, state; talkStep is the push-to-talk toggle. Pure: no DOM, no store.",
-    "exports": ["VOICE_HELPER", "VOICE_CONFIG", "VOICE_BACKOFF", "voiceBackoff", "voiceExpand", "talkStep", "createVoiceClient"]
+    "exports": [
+      "VOICE_HELPER",
+      "VOICE_CONFIG",
+      "VOICE_BACKOFF",
+      "voiceBackoff",
+      "voiceExpand",
+      "talkStep",
+      "createVoiceClient"
+    ]
+  },
+  "dbport": {
+    "file": "dbport.js",
+    "about": "Moves an app's store between artifacts: the export walk (state, kept, crew, then <base>/<id>/<sub> for each id), a JSON file format (agent-kit-export v1) with tagged values and assets, a validator, per-app migration rules, importPlan (skips docs already present, keeps settings unless chosen) and apply (assets re-uploaded, ids rewritten, batched writes). Pure: the store, fetch and upload are arguments. Names carry the dbport prefix because apps inline it as plain declarations.",
+    "exports": [
+      "DBPORT_FORMAT",
+      "DBPORT_VERSION",
+      "DBPORT_APPS",
+      "DBPORT_EMBED_LIMIT",
+      "dbportApp",
+      "dbportIdOk",
+      "dbportPathOk",
+      "dbportEncode",
+      "dbportDecode",
+      "dbportB64",
+      "dbportUnB64",
+      "dbportAssetRefs",
+      "dbportRewrite",
+      "dbportExportPlan",
+      "dbportIdsFrom",
+      "dbportBuildExport",
+      "dbportFinishExport",
+      "dbportKind",
+      "dbportExportCounts",
+      "dbportValidate",
+      "dbportMigrate",
+      "dbportSettingsDiff",
+      "dbportImportPlan",
+      "dbportExistingProbe",
+      "dbportApply"
+    ]
   }
 }

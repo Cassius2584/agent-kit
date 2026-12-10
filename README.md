@@ -10,6 +10,7 @@ The code that [Crew Room](https://github.com/Cassius2584/crew-room) and [Tutor](
 | `floor` | The floor protocol: both apps write `workspace/floor/<app>.json` while their voice speaks, so the voices take turns |
 | `duck` | Quietens Spotify and Apple Music while a voice speaks, then restores the volume |
 | `voiceclient` | Starts the voice helper through `desktop.childProcess.spawn`, speaks its JSON lines, restarts it with back-off, and turns into no-ops that say why when voice is off (provider `none`, no helper). `createVoiceClient({desktop, voice, app, home, log})` gives `start`, `speak`, `stop`, `clear`, `focus`, `listenStart`, `listenStop`, `status`, `on`, `close`, `state` |
+| `dbport` | Moves an app's store from one artifact to another: the export walk, the `agent-kit-export` v1 JSON format, a validator, per-app migration rules, `dbportImportPlan` (skips docs already present, keeps settings unless chosen) and `dbportApply` (assets re-uploaded, ids rewritten, batched writes). Pure: the store, fetch and upload are arguments |
 | `sleep` | `sleep(ms)` and the reduced-motion flag |
 | `cap` | Waits for the Claude desktop host and returns one of its capabilities |
 
@@ -29,7 +30,7 @@ Apps stay single HTML files. Where a module belongs, the HTML has a marker pair:
 
 `node scripts/embed.js [--app <dir>] [--check]` replaces every such block in the app's `*.html` with the module's current text and writes `kit.lock` (agent-kit version, commit and a hash per block). With `--check` it writes nothing and exits 1 if any block differs from the source or `kit.lock` is out of step; each app runs that in its test run.
 
-agent-kit is found at `<app>/node_modules/agent-kit` if present, else at the sibling folder `<app>/../agent-kit`. Apps list it as an optional dependency, `"agent-kit": "github:Cassius2584/agent-kit#v0.1.0"`: install it with npm once this repo is public, and use the sibling folder until then. Each app's `npm run embed` calls its `scripts/kit.js`, which locates the kit and runs `scripts/embed.js`.
+agent-kit is found at `<app>/node_modules/agent-kit` if present, else at the sibling folder `<app>/../agent-kit`. Apps list it as an optional dependency, `"agent-kit": "github:Cassius2584/agent-kit#v0.3.0"`: install it with npm once this repo is public, and use the sibling folder until then. Each app's `npm run embed` calls its `scripts/kit.js`, which locates the kit and runs `scripts/embed.js`.
 
 To change shared code: edit `core/<name>.js`, run `npm test` here, tag a version, then run `npm run embed` in each app and commit the result.
 
