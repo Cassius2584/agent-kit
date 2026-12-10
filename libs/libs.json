@@ -1,0 +1,3 @@
+{
+  "chart": { "file": "chart.umd.min.js", "name": "Chart.js", "version": "4.6.3", "licence": "MIT", "licenceFile": "LICENSE-chartjs.txt", "global": "Chart", "about": "Canvas charts from a plain JSON config: new Chart(ctx, {type, data, options})." }
+}
