@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Inlines agent-kit's core modules into an app's HTML at build time.
 //
-//   node <agent-kit>/scripts/embed.js [--app <dir>] [--check] [--html a.html,b.html]
+//   node <agent-kit>/scripts/embed.js [--app <dir>] [--check] [--html a.html,b.html] [--kit <agent-kit dir>]
 //
 // Every /*KIT:<name>:BEGIN ...*/ ... /*KIT:<name>:END*/ block in the app's HTML files is replaced with the current text of
 // core/<name>.js (see core/manifest.json), and the agent-kit version and commit are written to <app>/kit.lock.
 // With --check nothing is written: exit 1 if any embedded block differs from its source or kit.lock is out of step.
 //
-// Where agent-kit comes from: <app>/node_modules/agent-kit if present, else the sibling folder <app>/../agent-kit.
+// Where agent-kit comes from: --kit <dir> if given, else <app>/node_modules/agent-kit if present, else the sibling folder <app>/../agent-kit.
 const fs = require("fs"), path = require("path"), crypto = require("crypto"), { spawnSync } = require("child_process");
 
 const sha = (s) => crypto.createHash("sha256").update(s).digest("hex").slice(0, 16);
@@ -101,7 +101,7 @@ function run(appRoot, { check = false, htmlFiles = null, kit = null } = {}) {
 if (require.main === module) {
   const a = process.argv.slice(2), val = (k) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : null; };
   const check = a.includes("--check");
-  const r = run(path.resolve(val("--app") || process.cwd()), { check, htmlFiles: val("--html") ? val("--html").split(",") : null });
+  const r = run(path.resolve(val("--app") || process.cwd()), { check, htmlFiles: val("--html") ? val("--html").split(",") : null, kit: val("--kit") ? path.resolve(val("--kit")) : null });
   for (const m of r.messages) (r.ok ? console.log : console.error)(m);
   if (r.ok && check) console.log("kit: embedded blocks match agent-kit");
   process.exit(r.ok ? 0 : 1);
