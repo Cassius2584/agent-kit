@@ -9,6 +9,7 @@ The code that [Crew Room](https://github.com/Cassius2584/crew-room) and [Tutor](
 | `sessions` | Kept-session bookkeeping: the past-sessions list, what a discard removes, the recap for an agent that lost its memory. Pure functions |
 | `floor` | The floor protocol: both apps write `workspace/floor/<app>.json` while their voice speaks, so the voices take turns |
 | `duck` | Quietens Spotify and Apple Music while a voice speaks, then restores the volume |
+| `voiceclient` | Starts the voice helper through `desktop.childProcess.spawn`, speaks its JSON lines, restarts it with back-off, and turns into no-ops that say why when voice is off (provider `none`, no helper). `createVoiceClient({desktop, voice, app, home, log})` gives `start`, `speak`, `stop`, `clear`, `focus`, `listenStart`, `listenStop`, `status`, `on`, `close`, `state` |
 | `sleep` | `sleep(ms)` and the reduced-motion flag |
 | `cap` | Waits for the Claude desktop host and returns one of its capabilities |
 
