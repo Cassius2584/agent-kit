@@ -4,13 +4,16 @@ const { load, tester } = require("./load");
 const { t, done } = tester();
 const root = path.join(__dirname, "..", "..");
 const L = load("libs", { atob, Blob, Response, DecompressionStream });
-const meta = JSON.parse(fs.readFileSync(path.join(root, "libs", "libs.json"), "utf8"));
+const all = JSON.parse(fs.readFileSync(path.join(root, "libs", "libs.json"), "utf8"));
+// exhibits may load only the entries with no other target; Rough.js is for the sketch module (core/roughlib.js, tested in sketch.test.js)
+const meta = Object.fromEntries(Object.entries(all).filter(([, m]) => !m.target));
 
 t("the whitelist is exactly what libs.json lists", L.kitLibNames(), Object.keys(meta));
 t("chart is in it", L.kitLibNames().includes("chart"), true);
-t("every library has a licence file", Object.values(meta).every((m) => fs.existsSync(path.join(root, "libs", m.licenceFile))), true);
-t("every licence is MIT", Object.values(meta).every((m) => /MIT License/.test(fs.readFileSync(path.join(root, "libs", m.licenceFile), "utf8"))), true);
-t("pinned versions agree with the file banner", Object.entries(meta).every(([, m]) => new RegExp("v" + m.version.replace(/\./g, "\\.")).test(fs.readFileSync(path.join(root, "libs", m.file), "utf8").slice(0, 200))), true);
+t("every library has a licence file", Object.values(all).every((m) => fs.existsSync(path.join(root, "libs", m.licenceFile))), true);
+t("rough is not offered to exhibits", L.kitLibNames().includes("rough"), false);
+t("every licence is MIT", Object.values(all).every((m) => /MIT License/.test(fs.readFileSync(path.join(root, "libs", m.licenceFile), "utf8"))), true);
+t("pinned versions agree with the file banner", Object.entries(all).every(([, m]) => new RegExp("v" + m.version.replace(/\./g, "\\.")).test(fs.readFileSync(path.join(root, "libs", m.file), "utf8").slice(0, 200))), true);
 
 (async () => {
   for (const name of L.kitLibNames()) {
