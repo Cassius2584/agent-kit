@@ -70,7 +70,7 @@ function sketchInk(name, colour = "") {
   return v || SKETCH.inks[name] || SKETCH.inks.ink;
 }
 const sketchRough = (o, extra) => ({ stroke: sketchInk(o.ink, o.colour), strokeWidth: o.strokeWidth, roughness: o.roughness, bowing: o.bowing, ...(o.seed ? { seed: o.seed } : {}), ...(extra || {}) });
-const SVGNS = "http://www.w3.org/2000/svg";
+const SKETCH_NS = "http://www.w3.org/2000/svg";
 // the pen items of an svg: paths (drawn by length) and rects (wiped in). `filled`: glyph outlines from MathJax, drawn with a thick round stroke. defs are skipped.
 function sketchStrokeItems(svg, filled) {
   const out = [];
@@ -135,7 +135,7 @@ async function sketchDraw(kind, target, o = {}) {
   const inert = { el: null, remove() {}, done: Promise.resolve(), skip() {} };
   o = sketchOpts(o); if (!target || !target.offsetParent || !(await sketchReady())) return inert;
   const g = sketchGeom(kind, { x: target.offsetLeft, y: target.offsetTop, w: target.offsetWidth, h: target.offsetHeight }, o); if (!g) return inert;
-  const svg = document.createElementNS(SVGNS, "svg"), rc = sketchRC(svg), opt = sketchRough(o, { seed: o.seed || sketchHash(kind + ":" + (target.textContent || "").slice(0, 40)) });
+  const svg = document.createElementNS(SKETCH_NS, "svg"), rc = sketchRC(svg), opt = sketchRough(o, { seed: o.seed || sketchHash(kind + ":" + (target.textContent || "").slice(0, 40)) });
   svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "sketch-overlay"); svg.style.cssText = "position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none";
   if (g.kind === "rect") svg.append(rc.rectangle(g.x, g.y, g.w, g.h, opt));
   else if (g.kind === "ellipse") svg.append(rc.ellipse(g.cx, g.cy, g.w, g.h, opt));
@@ -146,7 +146,7 @@ async function sketchDraw(kind, target, o = {}) {
 }
 // a self-contained rough underline (an svg that stretches to its container's width), for a heading: nothing to measure, so it survives a redraw
 function sketchUnderlineSvg(o = {}) {
-  o = sketchOpts(o); const rc0 = globalThis.rough, svg = document.createElementNS(SVGNS, "svg");
+  o = sketchOpts(o); const rc0 = globalThis.rough, svg = document.createElementNS(SKETCH_NS, "svg");
   svg.setAttribute("viewBox", "0 0 300 10"); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "sketch-underline");
   if (!rc0) return svg;
   const rc = rc0.svg(svg), opt = sketchRough(o, { seed: o.seed || sketchHash("underline")});
