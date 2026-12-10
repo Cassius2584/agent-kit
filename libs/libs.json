@@ -1,3 +1,21 @@
 {
-  "chart": { "file": "chart.umd.min.js", "name": "Chart.js", "version": "4.6.3", "licence": "MIT", "licenceFile": "LICENSE-chartjs.txt", "global": "Chart", "about": "Canvas charts from a plain JSON config: new Chart(ctx, {type, data, options})." }
+  "chart": {
+    "file": "chart.umd.min.js",
+    "name": "Chart.js",
+    "version": "4.6.3",
+    "licence": "MIT",
+    "licenceFile": "LICENSE-chartjs.txt",
+    "global": "Chart",
+    "about": "Canvas charts from a plain JSON config: new Chart(ctx, {type, data, options})."
+  },
+  "rough": {
+    "file": "rough.min.js",
+    "name": "Rough.js",
+    "version": "4.6.6",
+    "licence": "MIT",
+    "licenceFile": "LICENSE-roughjs.txt",
+    "global": "rough",
+    "target": "roughlib",
+    "about": "Hand-drawn SVG and canvas shapes. Not offered to exhibits: it is for the app's own sketch module (core/sketch.js), via core/roughlib.js."
+  }
 }
