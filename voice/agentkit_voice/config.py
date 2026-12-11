@@ -18,6 +18,7 @@ DEFAULTS = {
     "floorDir": DEFAULT_DIR,
     "stt": {"enabled": True, "model": "chirp_3", "location": "us", "languageCode": "en-GB", "fallbacks": ["chirp_2", "latest_short"]},
     "maxListenSeconds": 55,
+    "prebufferMs": 400,    # audio held back before playback starts, so a slow connection stalls before speech, not mid-sentence
 }
 
 
@@ -60,6 +61,9 @@ def validate(cfg):
     p = cfg["player"]
     if not (p in ("sox", "ffplay", "null") or (isinstance(p, str) and p.startswith("file:") and len(p) > 5)):
         raise VoiceError("config_invalid", '"player" must be sox, ffplay, null or file:<path>.')
+    b = cfg["prebufferMs"]
+    if isinstance(b, bool) or not isinstance(b, (int, float)) or not 0 <= b <= 5000:
+        raise VoiceError("config_invalid", '"prebufferMs" must be a number from 0 to 5000.')
     return cfg
 
 

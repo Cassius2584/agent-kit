@@ -22,6 +22,33 @@ class Engine(unittest.TestCase):
         self.assertTrue(r.players[0].closed and not r.players[0].killed)
         self.assertEqual(len(r.players[0].data), 600)
 
+    def test_prebuffer_holds_audio_until_enough_arrives(self):
+        r = self.rig()
+        r.h.cfg["prebufferMs"] = 400 / 48  # 400 bytes at 24 kHz 16-bit: two of the fake's 200-byte chunks
+        r.say("a", text="HOLD this")
+        r.wait("first_audio", "a")
+        time.sleep(0.05)
+        self.assertEqual(r.players[0].data, b"")  # one chunk in, still buffering
+        r.synth.hold.set()
+        r.wait("done", "a")
+        self.assertEqual(len(r.players[0].data), 600)
+
+    def test_prebuffer_zero_plays_first_chunk_at_once(self):
+        r = self.rig()
+        r.h.cfg["prebufferMs"] = 0
+        r.say("a", text="HOLD this")
+        r.wait("first_audio", "a")
+        time.sleep(0.05)
+        self.assertEqual(len(r.players[0].data), 200)
+        r.synth.hold.set()
+        r.wait("done", "a")
+
+    def test_short_reply_under_the_buffer_still_plays(self):
+        r = self.rig()
+        r.say("a")
+        r.wait("done", "a")
+        self.assertEqual(len(r.players[0].data), 600)  # 600 bytes is far under the 400 ms default: flushed at the end
+
     def test_voice_cast_rate_default(self):
         r = self.rig()
         r.h.cfg["cast"]["atlas"] = "en-IN-Chirp3-HD-Iapetus"

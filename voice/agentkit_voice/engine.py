@@ -274,13 +274,25 @@ class Helper:
             self.emit("started", id=item.id, app=item.app, voice=item.voice)
             item.player = self.player_factory(item.id)
             item.stream = self.synth.stream(item.text, item.voice, item.rate)
+            # hold back prebufferMs of audio before the player starts, so late chunks on a slow connection don't cut gaps into the speech
+            need = int(self.cfg.get("sampleRate", 24000) * 2 * self.cfg.get("prebufferMs", 0) / 1000)
+            held, held_n = [], 0
             for chunk in item.stream:
                 if item.cancel.is_set():
                     break
                 if not first:
                     first = True
                     self.emit("first_audio", id=item.id, app=item.app, ms=round((time.perf_counter() - t0) * 1000))
-                item.player.write(chunk)
+                if held_n < need:
+                    held.append(chunk)
+                    held_n += len(chunk)
+                    if held_n >= need:
+                        item.player.write(b"".join(held))
+                        held = []
+                else:
+                    item.player.write(chunk)
+            if held and not item.cancel.is_set():
+                item.player.write(b"".join(held))
         except VoiceError as e:
             err = e
         except Exception as e:

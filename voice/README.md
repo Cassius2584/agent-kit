@@ -31,7 +31,7 @@ The low-latency path is Google's `StreamingSynthesize`, which exists only as **g
 }
 ```
 
-`player` is `sox`, `ffplay`, `null`, or `file:<path>` (a path ending in `/` gets `<id>.wav` per line; used for tests). `floorDir` overrides the shared floor directory.
+`player` is `sox`, `ffplay`, `null`, or `file:<path>` (a path ending in `/` gets `<id>.wav` per line; used for tests). `floorDir` overrides the shared floor directory. `prebufferMs` (default 400, 0 to 5000) is how much audio is held back before playback starts: on a slow or patchy connection (a phone hotspot) raise it to 800 to 1500 so a stall delays the start of a line rather than cutting a gap into the middle of it; 0 plays the first chunk at once.
 
 5. Check it: `voice/status`, then `voice/say "Hello" --voice en-GB-Chirp3-HD-Puck`.
 
@@ -43,7 +43,7 @@ One JSON object per line. Requests (`id` is echoed back; one is made up for `spe
 
 | op | fields | effect |
 |---|---|---|
-| `speak` | `id`, `text`, `app` (`crew` or `tutor`), `voice` (full name or a `cast` key), `rate` 0.25 to 2, `priority` (number or high/normal/low) | queue a line for that app; streams synthesis and plays as audio arrives |
+| `speak` | `id`, `text`, `app` (`crew` or `tutor`), `voice` (full name or a `cast` key), `rate` 0.25 to 2, `priority` (number or high/normal/low) | queue a line for that app; streams synthesis and plays once `prebufferMs` of audio has arrived |
 | `stop` | `app`? | stop the current line now |
 | `clear` | `app`? | drop that app's queue (the current line keeps going) |
 | `focus` | `app` | `tutor` = the Tutor window is in use: its speech gets floor priority over the crew |
