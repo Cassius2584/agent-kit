@@ -4,6 +4,72 @@ The code that [Crew Room](https://github.com/Cassius2584/crew-room) and [Tutor](
 
 **Status: pre-release (v0.6.x).** It is extracted from two working apps and has no other users. The API changes between minor versions without notice, and it is not published to npm: consumers pin a git tag. See [What is and isn't tested](#what-is-and-isnt-tested).
 
+## How it fits together
+
+```mermaid
+flowchart LR
+    subgraph kit[agent-kit]
+        M[core/*.js modules]
+        E[scripts/embed.js]
+    end
+    subgraph app["Crew Room or Tutor"]
+        H["app.html with KIT:name:BEGIN and END markers"]
+        L["kit.lock: version, commit, hash per block"]
+    end
+    M --> E
+    E -- "rewrites each marked block" --> H
+    E -- "records what it inlined" --> L
+    H -. "npm test runs embed --check: fails if a block or kit.lock is stale" .-> E
+```
+
+The voice path, which is the most involved part:
+
+The apps run inside the Claude desktop artifact host, which can spawn a child process but can't reliably play audio while hidden, use the microphone or call other hosts. So each page starts the helper and talks to it over JSON lines on stdin and stdout:
+
+```mermaid
+flowchart LR
+    subgraph host["Claude desktop artifact host"]
+        A["App page<br/>Crew Room or Tutor"]
+        C["core/voiceclient.js<br/>spawn, restart with back-off"]
+        A --> C
+    end
+    C -- "NDJSON: speak, stop, focus, listen.start" --> H
+    H -- "events: ready, first_audio, done, heard, error" --> C
+    subgraph H["voice helper, Python, one per app"]
+        Q[priority queue]
+        T["Chirp 3 HD streaming synthesis"]
+        P["sox player<br/>holds back prebufferMs"]
+        R["sox recorder, 16 kHz mono"]
+        Q --> T --> P
+    end
+    T -- "gRPC StreamingSynthesize" --> G[("Google Cloud<br/>your own project")]
+    R -- "REST, Speech-to-Text chirp_3" --> G
+    H -- "gcloud auth print-access-token" --> K["gcloud CLI<br/>separate config"]
+    K -. "OAuth token, kept in memory only" .-> T
+```
+
+Setup, in order: install `sox` and `gcloud`, run `voice/setup.sh`, create a gcloud configuration for your own project, enable billing and the two APIs, write `config.json`, then check with `voice/status`. Full steps and the protocol are in [voice/README.md](voice/README.md).
+
+Speech from Crew Room and Tutor shares one speaker, so the two helpers take turns using a lock file (the floor):
+
+```mermaid
+sequenceDiagram
+    participant Crew as Crew helper
+    participant F as floor.json plus flock
+    participant Tut as Tutor helper
+    Crew->>F: claim floor (refreshed every 1.5 s)
+    Crew-->>Crew: speaking
+    Tut->>F: claim, normal priority
+    F-->>Tut: refused, emit waiting
+    Note over Tut: Tutor window gets focus
+    Tut->>F: claim, higher priority
+    F-->>Crew: pre-empted, line re-queued at the front
+    Tut-->>Tut: speaking
+    Tut->>F: release
+    Crew->>F: reclaim, line restarts
+    Note over F: a claim older than 6 s, or owned by a dead process, counts as free
+```
+
 ## What's in `core/`
 
 | Module | What it is |
