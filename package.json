@@ -1,9 +1,9 @@
 {
   "name": "agent-kit",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Shared pieces for Crew Room and Tutor: plain JS modules that apps inline at build time, plus a Python voice helper",
   "license": "MIT",
   "scripts": { "test": "node scripts/run-tests.js", "build-libs": "node scripts/build-libs.js" },
-  "files": ["core", "libs", "fonts", "scripts", "voice", "LICENSE", "README.md"],
+  "files": ["avatars", "core", "libs", "fonts", "scripts", "voice", "LICENSE", "NOTICE", "README.md"],
   "engines": { "node": ">=18" }
 }

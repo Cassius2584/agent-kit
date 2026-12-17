@@ -2,6 +2,8 @@
 
 The code that [Crew Room](https://github.com/Cassius2584/crew-room) and [Tutor](https://github.com/Cassius2584/tutor) share, kept in one place so the two copies can't drift. Two parts: plain JS modules the apps inline at build time (`core/`), and a Python voice helper (`voice/`).
 
+**Status: pre-release (v0.6.x).** It is extracted from two working apps and has no other users. The API changes between minor versions without notice, and it is not published to npm: consumers pin a git tag. See [What is and isn't tested](#what-is-and-isnt-tested).
+
 ## What's in `core/`
 
 | Module | What it is |
@@ -19,7 +21,9 @@ The code that [Crew Room](https://github.com/Cassius2584/crew-room) and [Tutor](
 
 `core/manifest.json` lists each module's file, exports and what the host app must provide (for example `floor` needs `desktop`, `WS`, `db`, `log`, `FLOOR_ME` and `FLOOR_OTHER`). The modules are plain declarations with no `import` or `export`, so they can be pasted into a classic `<script>`.
 
-`avatars/faces.py` holds the SVG face helpers (`svg`, `uri`, `patch`); each app keeps its own faces in its own `avatars/build.py`.
+`avatars/faces.py` holds the SVG face helpers (`svg`, `uri`, `patch`); each app keeps its own faces in its own `avatars/build.py`. There are no image files: faces are drawn as SVG by code in the apps, so there are no image licences to track here.
+
+`libs/` holds the vendored browser libraries (Chart.js, Rough.js) and `fonts/` the bundled font; `npm run build-libs` regenerates `core/libs.js`, `core/roughlib.js` and `core/fonts.js` from them.
 
 ## How an app embeds it
 
@@ -33,18 +37,38 @@ Apps stay single HTML files. Where a module belongs, the HTML has a marker pair:
 
 `node scripts/embed.js [--app <dir>] [--check]` replaces every such block in the app's `*.html` with the module's current text and writes `kit.lock` (agent-kit version, commit and a hash per block). With `--check` it writes nothing and exits 1 if any block differs from the source or `kit.lock` is out of step; each app runs that in its test run.
 
-agent-kit is found at `<app>/node_modules/agent-kit` if present, else at the sibling folder `<app>/../agent-kit`. Apps list it as an optional dependency, `"agent-kit": "github:Cassius2584/agent-kit#v0.3.0"`: install it with npm once this repo is public, and use the sibling folder until then. Each app's `npm run embed` calls its `scripts/kit.js`, which locates the kit and runs `scripts/embed.js`.
+agent-kit is found, in order, at `$AGENT_KIT_DIR`, `<app>/node_modules/agent-kit`, then the sibling folder `<app>/../agent-kit`. Apps pin a git tag, for example in `package.json`:
 
-To change shared code: edit `core/<name>.js`, run `npm test` here, tag a version, then run `npm run embed` in each app and commit the result.
+```json
+"optionalDependencies": { "agent-kit": "github:Cassius2584/agent-kit#v0.6.1" }
+```
+
+`npm install` then fetches that tag from GitHub (so the repo must be public); alternatively clone agent-kit next to the app. Each app's `npm run embed` calls its own `scripts/kit.js`, which locates the kit and runs `scripts/embed.js`. `kit.lock` in the app records which kit version and commit the blocks came from.
+
+To change shared code: edit `core/<name>.js`, run `npm test` here, tag a version, bump the pin in each app, run `npm run embed` there and commit the result.
+
+Crew Room and Tutor are the only consumers. The modules assume the Claude desktop artifact host (`desktop.childProcess`, a `db` store, `window.claude.use`), so most of `core/` is of little use outside that environment; the vendored libraries, `fonts` and the pure parts of `sessions` and `dbport` are the portable bits.
 
 ## Voice helper
 
-`voice/` is a long-running Python process that gives the apps a voice (Google Chirp 3 HD streaming, speech-to-text, the floor). It is optional; see [voice/README.md](voice/README.md) for setup. Its tests (unittest, all fakes; `live_test.py` talks to Google and is not part of them): `cd voice && .venv/bin/python -m unittest tests.test_engine tests.test_floor tests.test_protocol_config tests.test_stt_auth` after `voice/setup.sh`.
+`voice/` is a long-running Python process that gives the apps a voice (Google Chirp 3 HD streaming, speech-to-text, the floor). It is optional; see [voice/README.md](voice/README.md) for setup. 
 
-## Tests
+It needs your own Google Cloud project with billing enabled, `sox` and the `gcloud` CLI; there is no shared project, key or default `projectId`. The config file lives outside the repo and holds only a project id and voice names; tokens come from `gcloud` and are never written to disk.
 
-`npm test` runs every `core/tests/*.test.js` (Node 18+, no dependencies).
+## What is and isn't tested
 
-## Licence
+- **JS (`npm test`, Node 18+, no dependencies): 10 suites, about 350 assertions, all passing.** They cover the pure logic: sessions, floor, duck, voiceclient (against a fake host and fake helper), dbport (export, validate, migrate, import plan and apply against a fake store), fonts, libs, sketch geometry and options, and the embed script (including `--check`).
+- **Python (`voice/.venv/bin/python -m unittest discover -s voice/tests -t voice` after `voice/setup.sh`): 38 tests, all passing.** They use fakes for synthesis, player, recorder and speech-to-text, plus two-helper floor tests.
+- **Not tested automatically:** the real Google Chirp and Speech-to-Text calls (`voice/tests/live_test.py` is a manual, opt-in script that needs credentials), actual audio playback and the microphone, the DOM half of `sketch` in a real browser, `cap`, `sleep`, and `voiceclient`/`floor` against the real Claude desktop host. The apps' own tests and use cover those indirectly. The voice helper has been used on macOS only (it relies on `sox`, `flock` and a `~/Library/Application Support` path).
 
-MIT.
+## Licences
+
+agent-kit's own code is MIT ([LICENSE](LICENSE)). Bundled third-party material, all redistributable, is listed in [NOTICE](NOTICE):
+
+| Material | Licence |
+|---|---|
+| Shantell Sans (latin subset, woff2) | SIL OFL 1.1, [fonts/OFL-ShantellSans.txt](fonts/OFL-ShantellSans.txt) |
+| Chart.js 4.6.3 | MIT, [libs/LICENSE-chartjs.txt](libs/LICENSE-chartjs.txt) |
+| Rough.js 4.6.6 | MIT, [libs/LICENSE-roughjs.txt](libs/LICENSE-roughjs.txt) |
+
+The voice helper depends on `google-cloud-texttospeech` (Apache 2.0), installed from PyPI by `voice/setup.sh` and not bundled. Using Google Cloud text-to-speech is subject to Google's terms and billing.

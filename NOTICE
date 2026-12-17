@@ -1,0 +1,14 @@
+agent-kit bundles the following third-party material. Each keeps its own licence.
+
+Shantell Sans (fonts/shantell-sans-latin.woff2, embedded in core/fonts.js)
+  Copyright 2022 The Shantell Sans Project Authors (https://github.com/arrowtype/shantell-sans)
+  SIL Open Font License 1.1: fonts/OFL-ShantellSans.txt
+  The file is the Google Fonts latin subset, as a variable-weight woff2.
+
+Chart.js 4.6.3 (libs/chart.umd.min.js, embedded in core/libs.js)
+  Copyright (c) 2014-2026 Chart.js Contributors. MIT: libs/LICENSE-chartjs.txt
+
+Rough.js 4.6.6 (libs/rough.min.js, embedded in core/roughlib.js)
+  Copyright (c) 2019 Preet Shihn. MIT: libs/LICENSE-roughjs.txt
+
+Apps that inline these into a page should keep the licence texts with their own distribution.
